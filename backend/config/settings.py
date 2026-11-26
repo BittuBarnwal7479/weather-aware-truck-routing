@@ -36,6 +36,11 @@ SECRET_KEY = os.environ['DJANGO_SECRET_KEY']
 DEBUG = os.getenv('DJANGO_DEBUG', 'False').lower() == 'true'
 
 ALLOWED_HOSTS = env_list('DJANGO_ALLOWED_HOSTS', 'localhost,127.0.0.1')
+# On Render, also accept the service's own onrender.com hostname, which Render
+# sets automatically and uses as the Host header for health checks.
+RENDER_EXTERNAL_HOSTNAME = os.getenv('RENDER_EXTERNAL_HOSTNAME')
+if RENDER_EXTERNAL_HOSTNAME and RENDER_EXTERNAL_HOSTNAME not in ALLOWED_HOSTS:
+    ALLOWED_HOSTS.append(RENDER_EXTERNAL_HOSTNAME)
 
 
 # Application definition
@@ -133,10 +138,13 @@ USE_TZ = True
 STATIC_URL = 'static/'
 
 
-# CORS: the Vite dev server calls the API directly only if the proxy is bypassed.
-CORS_ALLOWED_ORIGINS = env_list('CORS_ALLOWED_ORIGINS', 'http://localhost:5173')
+# CORS: exact frontend origins only (never a wildcard). In development the Vite
+# dev server is allowed by default; in production nothing is allowed until
+# CORS_ALLOWED_ORIGINS is set to the deployed frontend's origin.
+CORS_ALLOWED_ORIGINS = env_list('CORS_ALLOWED_ORIGINS', 'http://localhost:5173' if DEBUG else '')
 
-# Server-side Mapbox token for the Directions API. Read from .env only.
+# Server-side Mapbox token for the Directions API, from the environment
+# (backend/.env locally, Render environment variables in production). Never committed.
 MAPBOX_TOKEN = os.getenv('MAPBOX_TOKEN', '')
 
 # Heatmap response cache (process-local; see routing/services/heatmap_cache.py).
