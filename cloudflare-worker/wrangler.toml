@@ -1,0 +1,8 @@
+# Optional: only for deploying with the Wrangler CLI (docs/CLOUDFLARE_WORKER.md).
+# Deploying by pasting worker.js into the Cloudflare dashboard does not use it.
+# No secrets here: PROXY_KEY is set with `wrangler secret put PROXY_KEY` or in
+# the dashboard (Settings -> Variables and Secrets, type Secret).
+name = "open-meteo-proxy"
+main = "worker.js"
+compatibility_date = "2025-09-01"
+workers_dev = true

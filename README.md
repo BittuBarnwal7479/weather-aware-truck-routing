@@ -70,6 +70,7 @@ python manage.py runserver             # http://127.0.0.1:8000
 | `MAPBOX_TOKEN` | Server-side Mapbox token for the Directions API. Without it `/api/routes/` returns 503 `service_not_configured` |
 | `DJANGO_SECURE_SSL_REDIRECT`, `DJANGO_SECURE_HSTS_SECONDS`, `DJANGO_SECURE_PROXY_SSL_HEADER` | Production only (used when `DEBUG` is off). Defaults: redirect on, HSTS 3600 s, proxy header off |
 | `HEATMAP_CACHE_TTL_S`, `HEATMAP_CACHE_MAX_ENTRIES` | Optional heatmap cache tuning. Defaults 900 s and 32 entries |
+| `OPEN_METEO_PROXY_URL`, `OPEN_METEO_PROXY_KEY` | Optional: send Open-Meteo requests through a Cloudflare Worker ([docs/CLOUDFLARE_WORKER.md](docs/CLOUDFLARE_WORKER.md)). Both empty (default): direct access |
 
 Open-Meteo needs no key.
 
@@ -215,7 +216,9 @@ Free-plan limitations (from Render's documentation):
   that sends an unusually high volume of outbound traffic.
 - Open-Meteo applies rate limits per IP address and notes that hosting platforms
   such as Render may hit them earlier because of shared outbound addresses;
-  expect occasional `upstream_rate_limited` responses.
+  expect occasional `upstream_rate_limited` responses. Both Render services
+  were rate-limited on every request; the optional Cloudflare Worker proxy is
+  the documented workaround ([docs/CLOUDFLARE_WORKER.md](docs/CLOUDFLARE_WORKER.md)).
 
 ## Security notes
 

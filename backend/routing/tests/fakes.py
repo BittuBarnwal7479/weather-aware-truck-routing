@@ -25,8 +25,9 @@ class FakeSession:
         self._responses = list(responses)
         self.calls = []
 
-    def get(self, url, params=None, timeout=None):
-        self.calls.append({'url': url, 'params': dict(params or {}), 'timeout': timeout})
+    def get(self, url, params=None, timeout=None, headers=None):
+        self.calls.append({'url': url, 'params': dict(params or {}), 'timeout': timeout,
+                           'headers': headers})
         item = self._responses.pop(0)
         if isinstance(item, Exception):
             raise item

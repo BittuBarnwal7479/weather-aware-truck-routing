@@ -147,6 +147,12 @@ CORS_ALLOWED_ORIGINS = env_list('CORS_ALLOWED_ORIGINS', 'http://localhost:5173' 
 # (backend/.env locally, Render environment variables in production). Never committed.
 MAPBOX_TOKEN = os.getenv('MAPBOX_TOKEN', '')
 
+# Optional Cloudflare Worker proxy for Open-Meteo (cloudflare-worker/,
+# docs/CLOUDFLARE_WORKER.md). Both empty (default): direct Open-Meteo access.
+# The key is a shared secret; never committed, never sent to the frontend.
+OPEN_METEO_PROXY_URL = os.getenv('OPEN_METEO_PROXY_URL', '').strip()
+OPEN_METEO_PROXY_KEY = os.getenv('OPEN_METEO_PROXY_KEY', '').strip()
+
 # Heatmap response cache (process-local; see routing/services/heatmap_cache.py).
 HEATMAP_CACHE_TTL_S = int(os.getenv('HEATMAP_CACHE_TTL_S', '900'))
 HEATMAP_CACHE_MAX_ENTRIES = int(os.getenv('HEATMAP_CACHE_MAX_ENTRIES', '32'))

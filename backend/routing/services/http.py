@@ -24,10 +24,10 @@ def _error_detail(body) -> str:
     return 'no details'
 
 
-def get_json(session, url: str, params: dict, timeout_s: float, service: str):
+def get_json(session, url: str, params: dict, timeout_s: float, service: str, headers=None):
     """GET url and return the decoded JSON body, or raise a service error."""
     try:
-        response = session.get(url, params=params, timeout=timeout_s)
+        response = session.get(url, params=params, timeout=timeout_s, headers=headers)
     except requests.Timeout:
         raise ExternalServiceError(service, 'request timed out') from None
     except requests.RequestException as exc:

@@ -239,10 +239,16 @@ def _model_coordinate(raw, requested: Coordinate) -> Coordinate | None:
 
 class OpenMeteoClient:
     def __init__(self, session=None, timeout_s: float = DEFAULT_TIMEOUT_S,
-                 batch_size: int = MAX_LOCATIONS_PER_REQUEST):
+                 batch_size: int = MAX_LOCATIONS_PER_REQUEST,
+                 forecast_url: str = FORECAST_URL, headers: dict | None = None):
+        # forecast_url/headers: the optional Cloudflare Worker proxy
+        # (cloudflare-worker/), which takes the same parameters and returns
+        # Open-Meteo's response unchanged. Defaults: direct access.
         self._session = session or requests.Session()
         self._timeout_s = timeout_s
         self._batch_size = batch_size
+        self._forecast_url = forecast_url
+        self._headers = headers
 
     def fetch_hourly(self, points: list[Coordinate], start_hour: datetime,
                      end_hour: datetime) -> list[HourlyForecast]:
@@ -265,7 +271,8 @@ class OpenMeteoClient:
             'start_hour': start_hour.astimezone(UTC).strftime(fmt),
             'end_hour': end_hour.astimezone(UTC).strftime(fmt),
         }
-        body = get_json(self._session, FORECAST_URL, params, self._timeout_s, SERVICE)
+        body = get_json(self._session, self._forecast_url, params, self._timeout_s, SERVICE,
+                        headers=self._headers)
         if isinstance(body, dict) and body.get('error'):
             raise InvalidResponseError(SERVICE, 'error object returned with success status')
         entries = [body] if isinstance(body, dict) else body
