@@ -69,6 +69,18 @@ test('without a configured PROXY_KEY every request is refused (fails closed)', a
   }
 })
 
+test('unauthenticated browser request with tracking parameters gets 401, not 400 or 500', async () => {
+  // Regression: the request seen in the Cloudflare log (no key, browser UA, utm_source).
+  const req = new Request('https://proxy.example.workers.dev/v1/forecast?utm_source=chatgpt.com', {
+    headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131.0' },
+  })
+  const f = fakeFetch(jsonResponse(200, {}))
+  const { res, body } = await call(req, f.impl)
+  assert.equal(res.status, 401)
+  assert.deepEqual(body, { error: true, reason: 'proxy: invalid or missing key' })
+  assert.equal(f.calls.length, 0)
+})
+
 test('authentication is checked before the method and path', async () => {
   const f = fakeFetch(jsonResponse(200, {}))
   assert.equal((await call(request({ key: 'bad', method: 'POST' }), f.impl)).res.status, 401)

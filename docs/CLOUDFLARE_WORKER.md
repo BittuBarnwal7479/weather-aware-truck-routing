@@ -136,7 +136,11 @@ Rollback: delete both variables on Render.
   heatmap costs up to ~400 calls and a route plan ~10–30. The 15-minute
   heatmap cache reduces repeats.
 - How Open-Meteo identifies the Cloudflare account is not documented in
-  detail; only a request from the deployed Worker shows whether it is accepted.
+  detail. Verified in practice (2026-11-27): while Render's own IPs were
+  rate-limited, the Frankfurt service's authenticated requests through the
+  deployed Worker returned HTTP 200 with real forecast data (confirmed in the
+  Cloudflare logs), for both `/api/routes/` and `/api/heatmap/`. This can
+  change if Open-Meteo changes how it applies limits.
 - Free API: non-commercial use only (no subscriptions or advertising), no
   uptime guarantee.
 - Worker Free plan: 100,000 requests/day; beyond that Cloudflare answers with
